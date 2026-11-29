@@ -5,7 +5,7 @@ the same domains (stable fusion, strength 30, as fusion_table.py); F3 fits each 
 users with the six development settings as prior (the development protocol). System: per-user mean over the 9B seeds of
 the fused NDCG@10. Holm inside each family, paired randomization (10,000), 95% paired bootstrap of the relative change.
 
-    python scripts/r1_score.py out.json dev|f1|f2|f3|f4|f4dev|l2
+    python scripts/r1_score.py out.json dev|f1|f2|f3|f3r|mlr|mldev|s2|f4|f4dev|l2
 dev: self-check on the development runs; must reproduce logs/probe/baseline_v5.log ("9B, per-user mean of three seeds").
 f4dev: self-check of F4 on the development runs; must reproduce the 9b-mean slopes of logs/probe/v40_law.json.
 """
@@ -28,15 +28,21 @@ from decision4rec.operators.fusion import choice_data, shrunk_weights
 SEEDS = ("kev-9b-rtm", "kev-9b-rtm_s1", "kev-9b-rtm_s2")
 COLD = tuple(f"{d}_cold" for d in FOUR)
 UNSEEN = ("cds", "toys", "sw")
+F3NINE = UNSEEN + ("ml32m", "baby", "pet", "groc", "arts", "mind")   # docs/11 amendment 2026-11-25, item 1
 # References fixed in docs/11 v2 Section 3 (development choices, never re-chosen on fresh users).
 REF = {"vg": "sasrecf+", "mi": "sasrecf+", "steam": "sasrecf+", "ind": "sasrecf+",
        "vg_cold": "sasrec", "mi_cold": "sasrec", "steam_cold": "sasrecf", "ind_cold": "sasrecf",
-       "cds": "seqrules", "toys": "sasrecf+", "sw": "sasrecf+"}
+       "cds": "seqrules", "toys": "sasrecf+", "sw": "sasrecf+", "ml32m": "gru4rec",   # F3 rule: docs/11 amendment 2026-11-25, item 2
+       "baby": "sasrecf", "pet": "sasrecf", "groc": "sasrecf+", "arts": "sasrecf", "mind": "sasrecf+",
+       "ml1m": "sasrecf+", "ml1m_plus": "gru4rec"}   # ml1m, ml1m_plus: development references of baseline_v5, no family
 # family: (domains, run conf of the scored runs, dev domains and conf for the weights, seeds)
 FAMS = {"dev": (FOUR, "rtm", (SIX, "rtm"), SEEDS),
         "f1": (FOUR, "r1rtm", (SIX, "rtm"), SEEDS),
         "f2": (COLD, "r1rtm", (COLD, "rtm"), ("kev-9b-rtm_cold",)),
         "f3": (UNSEEN, "rtm", None, SEEDS),
+        "mldev": (("ml1m", "ml1m_plus"), "rtm", (SIX, "rtm"), SEEDS),   # MovieLens-1M, 2,000 development users, no Holm family
+        "f3r": (F3NINE, "r1rtm", "own", SEEDS),   # F3 on 10,000 reserved users, Holm over 18; weights from each scenario's development validation users
+        "mlr": (("ml1m", "ml1m_plus"), "r1rtm", "own", SEEDS),   # family M: 3,040 users outside development, Holm over 4; weights as F1
         "s2": (FOUR, "r1rtm", (SIX, "rtm"), ("kev-27b-rtm", "kev-27b-rtm_s1"))}   # secondary rows, no claim (docs/11 v2)
 
 
@@ -75,7 +81,7 @@ def main(out, fam):
     doms, conf, dev, seeds = FAMS[fam]
     per, lst, cases0 = {d: [] for d in doms}, {}, {}
     for tag in seeds:
-        if dev:
+        if dev and dev != "own":
             w = weights(*dev, tag)
         for d in doms:
             R = load(d, conf, tag, min_valid=0 if dev else 200)   # F2 reserved runs have no validation users (all eligible go to test)
@@ -83,7 +89,10 @@ def main(out, fam):
                 print(f"  {d} {conf} {tag}: no run", flush=True)
                 continue
             cases, Z = R
-            if not dev:   # unseen: own validation users, the six development settings as prior
+            if dev == "own":   # reserved unseen users: weights from the development validation users of the scenario
+                V = load(d, "rtm", tag)
+                w = weights(SIX, "rtm", tag, {d: choice_data(V[0]["valid"], V[1]["valid"])})
+            elif not dev:   # unseen: own validation users, the six development settings as prior
                 w = weights(SIX, "rtm", tag, {d: choice_data(cases["valid"], Z["valid"])})
             T = cases["test"]
             per[d].append(dict(zip(sorted(T), _ndcg({c: Z["test"][c] @ w[d] for c in T}, T))))

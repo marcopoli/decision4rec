@@ -3,13 +3,13 @@
 Usage: python scripts/paper_figs.py [--json results/paper_json/logs] [--out docs/paper_v2/figs]
 fig_law: L1, the information added by the decision model against log10(1 + earlier purchases of the target), six evidence bins
          per setting, 9B decision model (mean of three seeds), development users (v40_law.json).
-fig_forecast: L2, frozen forecast with its 80% interval against the observed gain, nine unseen scenarios (l2b_score.json).
+fig_forecast: L2, frozen forecast with its 80% interval against the observed gain, nine held-out scenarios (l2b_score.json).
 The L4 stream is shown as a table only: its weekly series have very different lengths (Steam has two weeks).
 """
 import argparse, json, pathlib
 
 NAME = {"vg": "Video Games", "mi": "Musical Instr.", "steam": "Steam", "ind": "Industrial and Sci.",
-        "ml1m": "ML-1M", "ml1m_plus": "ML-1M enr.", "cds": "CDs", "toys": "Toys", "sw": "Software", "baby": "Baby",
+        "ml1m": "ML-1M plain", "ml1m_plus": "ML-1M enriched", "cds": "CDs", "toys": "Toys", "sw": "Software", "baby": "Baby",
         "pet": "Pet", "groc": "Grocery", "arts": "Arts", "ml32m": "ML-32M", "mind": "MIND"}
 # Label anchors chosen so that the names of the five close points of the lower left do not overlap.
 ANCHOR = {"ml32m": "north east", "mind": "west", "sw": "south east", "pet": "north west", "baby": "west"}

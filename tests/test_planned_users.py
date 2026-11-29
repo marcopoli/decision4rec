@@ -74,3 +74,25 @@ def test_ranker_cases_are_cross_fitted_and_disjoint_from_development_users(tmp_p
     assert all(c.target == seqs[c.user][-2][0] for c in out["test"] + out["valid"])
     with pytest.raises(AssertionError):                       # a ranker user among the development users is refused
         R._ranker_cases(cfg, ds, Ret(Fake(ranker + [0])), paths, 5, 13, 50)
+
+
+def test_ranker_users_from_file_refuse_reserved_and_evaluated_users(tmp_path):
+    """Pool users_file (ML-1M confirmation): explicit ranker users, never a reserved or evaluated user."""
+    import json
+    import pytest
+    from decision4rec.agents.pool import ranker_users_from_file
+    seqs = [[(i, float(t), 1.0) for t, i in enumerate(range(10, 16))] for _ in range(200)]
+    ds = SimpleNamespace(n_users=200, n_items=40, seqs=seqs, extra={})
+    (tmp_path / "reserved_users.json").write_text(json.dumps({"users": [5, 6, 7]}))
+    f = tmp_path / "rank.json"
+    res = {"dataset": str(tmp_path), "eval": {"users": "reserved", "track": "B", "seed": 13, "n_test": 3, "n_valid": 0}}
+    f.write_text(json.dumps({"users": [1, 2, 3]}))
+    assert ranker_users_from_file(res, ds, str(f)) == [1, 2, 3]
+    f.write_text(json.dumps({"users": [3, 5]}))
+    with pytest.raises(SystemExit):
+        ranker_users_from_file(res, ds, str(f))
+    dev = {"dataset": str(tmp_path), "eval": {"track": "B", "seed": 13, "n_test": 20, "n_valid": 10}}
+    planned = sorted(planned_users(ds, dev["eval"], {5, 6, 7}))
+    f.write_text(json.dumps({"users": planned[:1]}))
+    with pytest.raises(SystemExit):
+        ranker_users_from_file(dev, ds, str(f))

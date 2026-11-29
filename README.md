@@ -61,18 +61,22 @@ The three variants studied in the paper share these modules:
 
 ## Results at a glance
 
-**Version 2 (November 2026).** Confirmation on users never used in development, with the analysis plan frozen (SHA-256) before scoring. NDCG@10, full-catalogue ranking; trained Kev-9B reader, mean of three seeds; Holm correction inside each family.
+**Version 2 (November 2026).** Confirmation on users never used in development, with the analysis plan frozen (SHA-256) before scoring. NDCG@10, full-catalogue ranking; trained Kev-9B decision model, mean of three seeds; Holm correction inside each family.
 
 | Domain (10,000 reserved users each) | Best trained baseline (SASRecF+) | Decision4Rec-Full | vs baseline | vs its own list |
 |---|---|---|---|---|
 | Video Games | 0.0478 | 0.0608 | +27.2% | +9.3% |
 | Musical Instruments | 0.0278 | 0.0375 | +34.8% | +7.4% |
 | Steam | 0.0613 | 0.0649 | +6.0% | +8.2% |
-| Industrial & Scientific (never used to train the reader) | 0.0263 | 0.0326 | +23.9% | +8.1% |
+| Industrial & Scientific (never used to train the decision model) | 0.0263 | 0.0326 | +23.9% | +8.1% |
 
-All differences are significant after the Holm correction (p < 0.01). Decision4Rec-Full is also above every UniSRec variant in 15 of 15 settings.
+All differences are significant after the Holm correction (p < 0.01).
 
-**A law of evidence.** The information that a trained reader adds to the list, in nats per choice, falls with the logarithm of the earlier purchases of the target: -0.039 to -0.095 nats per tenfold on reserved users (Holm p <= 0.002). The law holds for every trained reader, also a plain language model trained the same way; it holds in time on a stream replayed on the ActiveGraph runtime; masking item titles costs rare targets while dropping the statements costs popular ones. A blind forecast of the size of the gain in nine unseen scenarios ordered them well but failed its pre-registered bar, and is reported as a failure.
+**Held-out scenarios.** In nine scenarios that were never read (five Amazon catalogues, MovieLens-32M and MIND-small; 10,000 reserved users each), Decision4Rec-Full is 10.0 to 69.5% above the best trained baseline in eight and at its level on MIND-small (-0.9%, not significant); it is above its own list in all nine (+1.4 to +7.2%), significantly in seven. On the 3,040 MovieLens-1M users outside development it is 6.4% (plain) and 7.3% (enriched) above the best baseline, but not significantly above its own list: there the gain comes from the pool.
+
+**UniSRec.** On the same users, Decision4Rec-Full is above fine-tuned UniSRec in every setting where both were run: by 14.7 to 30.6% in the four main domains, 21.5 to 52.9% in the nine held-out scenarios and 32.2 and 34.1% on MovieLens-1M (Holm p < 0.01 in all fifteen). After the time cut it is above in all four domains (+7.8 to +31.9%), but only Steam is significant.
+
+**A law of evidence.** The information that a trained decision model adds to the list, in nats per choice, falls with the logarithm of the earlier purchases of the target: -0.039 to -0.095 nats per tenfold on reserved users (Holm p <= 0.002). The law holds for every trained decision model, also a plain language model trained the same way; it holds in time on a stream replayed on the ActiveGraph runtime; masking item titles costs rare targets while dropping the statements costs popular ones. A blind forecast of the size of the gain in nine held-out scenarios ordered them well but failed its pre-registered bar, and is reported as a failure.
 
 The tables and figures of version 2 are generated from the result files in `results/paper_json/` by `scripts/paper_tables.py` and `scripts/paper_figs.py`; `scripts/claims_audit.py` checks every number of the text against these files.
 
@@ -156,7 +160,7 @@ decision4rec/
 │   └── operators/     Luce model, block designs, ranking, risk control
 ├── configs/           one YAML file per experiment (small/, large/, backends/)
 ├── scripts/           setting.sh (all stages), env.sh, analysis and probe scripts
-├── splits/            the users scored by every table (development, reserved, unseen scenarios) with SHA-256 digests
+├── splits/            the users scored by every table (development, reserved, held-out scenarios, MovieLens-1M ranker) with SHA-256 digests
 ├── tests/             pytest suite
 └── docs/              guides
 ```
@@ -176,7 +180,7 @@ The trained decision models are adapters on Qwen base models (Qwen3.5 and Qwen3.
 
 | Model | Base | Records | Role in the paper |
 |---|---|---|---|
-| [`m-polignano/decision4rec-kev-9b-all`](https://huggingface.co/m-polignano/decision4rec-kev-9b-all) | Qwen/Qwen3.5-9B-Base | all 34,667 | main reader of version 2 (seed 0) |
+| [`m-polignano/decision4rec-kev-9b-all`](https://huggingface.co/m-polignano/decision4rec-kev-9b-all) | Qwen/Qwen3.5-9B-Base | all 34,667 | main decision model of version 2 (seed 0) |
 | [`m-polignano/decision4rec-kev-9b-all-seed1`](https://huggingface.co/m-polignano/decision4rec-kev-9b-all-seed1) | Qwen/Qwen3.5-9B-Base | all 34,667 | seed 1 (law of evidence, mean of 3 seeds) |
 | [`m-polignano/decision4rec-kev-9b-all-seed2`](https://huggingface.co/m-polignano/decision4rec-kev-9b-all-seed2) | Qwen/Qwen3.5-9B-Base | all 34,667 | seed 2 (law of evidence, mean of 3 seeds) |
 | [`m-polignano/decision4rec-kev-0.8b`](https://huggingface.co/m-polignano/decision4rec-kev-0.8b) | Qwen/Qwen3.5-0.8B-Base | all 34,667 | size table, law of evidence |

@@ -17,6 +17,7 @@ For each candidate the pool also keeps which agents found it, written as one mor
 from __future__ import annotations
 
 import glob
+import hashlib
 import json
 import os
 from collections import Counter
@@ -380,6 +381,22 @@ def _trained(out: str, name: str) -> str:
     return os.path.dirname(hits[0])
 
 
+def ranker_users_from_file(cfg: dict, ds, path: str) -> list[int]:
+    """The ranker users of pool `users_file` (JSON with a "users" list). None may be a reserved user or a user that the
+    config evaluates, so a tested user is never one the ranker learned from."""
+    from ..data.candidates import planned_users
+    from ..data.reserved import reserved_users
+    with open(path, encoding="utf-8") as f:
+        users = [int(u) for u in json.load(f)["users"]]
+    forbidden = reserved_users(cfg)
+    if cfg["eval"].get("users") != "reserved":
+        forbidden = forbidden | planned_users(ds, cfg["eval"], forbidden)
+    clash = set(users) & forbidden
+    if clash:
+        raise SystemExit(f"pool users_file {path}: {len(clash)} ranker users are reserved or evaluated users")
+    return users
+
+
 def pool_for(cfg: dict, ds: Dataset) -> AgentPool:
     """The pool of a config (section `pool:`), trained once and cached next to the config's runs.
 
@@ -387,6 +404,7 @@ def pool_for(cfg: dict, ds: Dataset) -> AgentPool:
 
     `extra: [sasrec, gru4rec]` adds other trained sequence models as agents, and `users_of: <tag>` trains the ranker on
     the users of the pool of that tag, so that the two pools can be compared and the same training records stay valid.
+    `users_file: <path>` trains it on an explicit list of users (ranker_users_from_file).
     """
     from ..evidence.store import store_for
     from ..experiments.benchmark import prepare_dataset
@@ -425,6 +443,9 @@ def pool_for(cfg: dict, ds: Dataset) -> AgentPool:
     steps = int(pc.get("steps", 400))
     if "lams" in pc or "steps" in pc:
         tag += f"_l{'-'.join(f'{x:g}' for x in lams)}_t{steps}"
+    if pc.get("users_file"):    # explicit ranker users (the ML-1M confirmation trains it on the development users)
+        with open(pc["users_file"], "rb") as f:
+            tag += "_uf" + hashlib.sha256(f.read()).hexdigest()[:8]
     pool.hidden = int(pc.get("hidden", 0))
     pool.persp_slots = int(pc.get("persp_slots", 0))      # used at ranking time only: the ranker is the same
     pool.rare_slots = int((pc.get("rare") or {}).get("slots", 0))
@@ -449,6 +470,8 @@ def pool_for(cfg: dict, ds: Dataset) -> AgentPool:
         if pc.get("users_of"):
             import torch
             users = [int(u) for u in torch.load(os.path.join(cfg["out"], "pool", f"{pc['users_of']}.pt"), weights_only=False)["train_users"]]
+        if pc.get("users_file"):
+            users = ranker_users_from_file(cfg, ds, pc["users_file"])
         info = pool.fit(users, lams=lams, steps=steps)
         pool.save(path)
         with open(path.replace(".pt", ".json"), "w") as f:

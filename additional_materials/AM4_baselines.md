@@ -41,3 +41,25 @@ The comparison of Decision4Rec-Full with UniSRec was pre-registered (`docs/r1/b5
 | ML-1M enriched | 2,000 | 0.1812 | 0.1368 | 0.1984 | +45.0% ** |
 
 The same four domains on the 10,000 reserved users (`scripts/b5_score_reserved.py`, UniSRec models unchanged, ranking only): Full is above UniSRec by +26.5%, +20.7%, +30.6% and +14.7% (Holm p = 0.0004 over the four domains).
+
+## First plan of F3 and the 5,000-user rows of UniSRec
+
+The first version of the confirmation plan had three held-out scenarios with 5,000 users each. The plan was changed, before the new users were read, to 10,000 reserved users in each of the nine scenarios never read; the paper reports the new rows (Tables 6, 7 and 9). The rows of the first plan are here. Decision model Kev-9B, three seeds, fusion weights of each scenario fitted on its development validation users. Holm-corrected `**` p < 0.01 over the six tests of the first F3 family.
+
+| Scenario | Users | Reference | Ref. NDCG@10 | Decision4Rec-Full | vs reference | vs list |
+|---|---|---|---|---|---|---|
+| CDs and Vinyl | 5,000 | SeqRules | 0.0529 | 0.0789 | +49.2% ** | +1.3% (Holm p = 0.186) |
+| Toys and Games | 5,000 | SASRecF+ | 0.0276 | 0.0415 | +50.6% ** | +11.2% ** |
+| Software | 5,000 | SASRecF+ | 0.1079 | 0.1144 | +6.1% ** | +2.8% ** |
+
+UniSRec (pretrained, fine-tuned on the scenario) on the same 5,000 users: Full is above it by +18.8% (CDs and Vinyl), +31.4% (Toys and Games) and +15.7% (Software), Holm p = 0.0009 over the three.
+
+UniSRec on the five forecast scenarios, 5,000 test users each (the users of the blind forecast). These rows were in no Holm family: `**` uncorrected p < 0.01, `*` p < 0.05. The reference column of these rows is SASRecF+ in all five; the reference of F3, chosen on the same users among all seven baselines, is SASRecF in Baby Products, Pet Supplies and Arts and Crafts (Table 6 of the paper).
+
+| Scenario | Users | Reference | Ref. NDCG@10 | UniSRec | Decision4Rec-Full | Full vs UniSRec |
+|---|---|---|---|---|---|---|
+| Baby Products | 5,000 | SASRecF+ | 0.0212 | 0.0224 | 0.0289 | +28.8% ** |
+| Pet Supplies | 5,000 | SASRecF+ | 0.0215 | 0.0261 | 0.0305 | +16.8% ** |
+| Grocery | 5,000 | SASRecF+ | 0.0226 | 0.0240 | 0.0353 | +47.0% ** |
+| Arts and Crafts | 5,000 | SASRecF+ | 0.0253 | 0.0323 | 0.0363 | +12.5% * |
+| MIND-small | 5,000 | SASRecF+ | 0.1129 | 0.0844 | 0.1124 | +33.1% ** |
