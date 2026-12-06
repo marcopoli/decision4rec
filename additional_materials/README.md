@@ -15,3 +15,10 @@ Supplementary material of the paper *Decision4Rec: A Jev-Inspired Framework of D
 | [AM9_ongoing_work.md](AM9_ongoing_work.md) | Status of the ongoing experiments |
 | [AM10_metrics.md](AM10_metrics.md) | HR@10 and MRR@30 next to NDCG@10 for the main systems |
 | [AM11_claim_tests.md](AM11_claim_tests.md) | The tests behind the explanations given in the paper, with the scripts that produce them |
+
+## PDF files
+
+| File | Content |
+|---|---|
+| [online_appendix.pdf](online_appendix.pdf) | Online appendix of the paper: Appendix B (development results) and Appendix C (Jev through its paid API), tables S1 to S9 and Figure S1 |
+| [additional_materials.pdf](additional_materials.pdf) | AM1 to AM11 above, in one PDF file |
