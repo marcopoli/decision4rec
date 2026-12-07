@@ -12,7 +12,7 @@ Supplementary material of the paper *Decision4Rec: A Jev-Inspired Framework of D
 | [AM6_overlap.md](AM6_overlap.md) | How far the decision model repeats the ranker, with training variants and 250 characters per item |
 | [AM7_jev.md](AM7_jev.md) | Jev and Kev after fusion, the API compared with open weights, repeatability of the hosted answers |
 | [AM8_explanations.md](AM8_explanations.md) | Explanations by removing one family of statements |
-| [AM9_ongoing_work.md](AM9_ongoing_work.md) | Status of the ongoing experiments |
+| [AM9_ongoing_work.md](AM9_ongoing_work.md) | Experiments once listed as ongoing, all closed (status of December 2026) |
 | [AM10_metrics.md](AM10_metrics.md) | HR@10 and MRR@30 next to NDCG@10 for the main systems |
 | [AM11_claim_tests.md](AM11_claim_tests.md) | The tests behind the explanations given in the paper, with the scripts that produce them |
 
