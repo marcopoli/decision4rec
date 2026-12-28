@@ -14,8 +14,8 @@ DRY_RUN=1 bash scripts/setting.sh small <stage>   # print the commands only
 
 | Machine | Used for |
 |---|---|
-| 1 x NVIDIA RTX 3090 (24 GB) | SASRecF and baselines; Kev-0.8B and Kev-4B training and evaluation; LlamaRec-style reranker |
-| NVIDIA DGX Spark (GB10, 128 GB unified memory) | Kev-9B and Kev-27B training and evaluation |
+| 1 x NVIDIA RTX 3090 (24 GB) | SASRecF and baselines; Kev-0.8B, Kev-4B and Kev-9B training and evaluation; LlamaRec-style reranker |
+| NVIDIA DGX Spark (GB10, 128 GB unified memory) | Kev-27B training and evaluation; training of the Kev-9B models on 8,000 records; part of the Kev-9B evaluation |
 | CPU | knowledge graph, pool, Luce fits, reports, paired tests |
 
 Kev-0.8B trains in about 4.3 hours and Kev-4B in about 14.6 hours on 34,667 records; one evaluation of 2,000 test and

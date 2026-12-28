@@ -140,4 +140,4 @@ training target. To train on your own domain, add its configuration to `RT_DOMAI
 | warm start | jaredpalmer/kev-0.8b | jaredpalmer/kev-4b | jaredpalmer/kev-9b | jaredpalmer/kev-27b@v1-lora |
 | learning rate | 1e-4 | 5e-5 | 5e-5 | 2e-5 |
 | records per step | 8 | 8 | 8 | 8 |
-| GPU memory used for training in the paper | 24 GB (RTX 3090) | 24 GB (RTX 3090) | 128 GB unified (DGX Spark) | 128 GB unified (DGX Spark) |
+| GPU memory used for training in the paper | 24 GB (RTX 3090) | 24 GB (RTX 3090) | 24 GB (RTX 3090); on 8,000 records: 128 GB unified (DGX Spark) | 128 GB unified (DGX Spark) |
